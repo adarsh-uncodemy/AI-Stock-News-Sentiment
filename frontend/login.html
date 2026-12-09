@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in – Market News Sentiment</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="auth-page">
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand" style="text-decoration:none;color:inherit">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <div>
+          <h1 class="brand-title">Market News Sentiment</h1>
+          <p class="brand-sub">Tone analysis for financial headlines</p>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="container auth-container">
+    <section class="card auth-card">
+      <h2>Log in</h2>
+      <p class="auth-sub">Access your sentiment dashboard</p>
+      <div id="banner" class="banner" role="alert" hidden></div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="8" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-submit">Log in</button>
+      </form>
+      <p class="auth-footer">No account? <a href="register.html">Sign up</a></p>
+      <p class="auth-hint">Demo: register any email, or use <code>demo@example.com</code> / <code>demo12345</code> after first register.</p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      if (localStorage.getItem("access_token")) {
+        window.location.replace("dashboard.html");
+        return;
+      }
+      const form = document.getElementById("login-form");
+      const banner = document.getElementById("banner");
+      const btn = document.getElementById("btn-submit");
+
+      function showError(msg) {
+        banner.hidden = false;
+        banner.className = "banner error";
+        banner.textContent = msg;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        banner.hidden = true;
+        btn.disabled = true;
+        btn.textContent = "Signing in…";
+        try {
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value;
+          const data = await window.SentimentAPI.login(email, password);
+          localStorage.setItem("access_token", data.access_token);
+          localStorage.setItem("user_email", data.user.email);
+          if (data.user.full_name) localStorage.setItem("user_name", data.user.full_name);
+          window.location.href = "dashboard.html";
+        } catch (err) {
+          showError(err.message || "Login failed");
+          btn.disabled = false;
+          btn.textContent = "Log in";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

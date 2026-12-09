@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Stock Market News Sentiment Analyzer</title>
+  <meta name="description" content="Analyze the tone of financial news headlines. Not investment advice." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="home-page">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <div>
+          <h1 class="brand-title">Market News Sentiment</h1>
+          <p class="brand-sub">Tone analysis for financial headlines</p>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="login.html" class="btn btn-secondary">Log in</a>
+        <a href="register.html" class="btn btn-primary">Sign up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container home-hero">
+    <section class="hero-card card">
+      <h2>Understand the tone of market news</h2>
+      <p class="lead">
+        Fetch financial headlines, run finance-domain sentiment analysis, and explore
+        positive / neutral / negative distribution and trends — all in one dashboard.
+      </p>
+      <ul class="feature-list">
+        <li>Search by ticker symbol</li>
+        <li>Demo mode works with no API key</li>
+        <li>Interactive charts and filterable headline feed</li>
+        <li>CSV export of analyzed articles</li>
+      </ul>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary btn-lg">Create free account</a>
+        <a href="login.html" class="btn btn-secondary btn-lg">I already have an account</a>
+      </div>
+      <p class="disclaimer-inline">
+        Sentiment labels measure <strong>language tone only</strong>. They are not investment advice,
+        price predictions, or statements about the truth or market impact of a story.
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>Educational portfolio project</span>
+      <span>Not investment advice</span>
+    </div>
+  </footer>
+
+  <script>
+    // If already logged in, go straight to dashboard
+    (function () {
+      const token = localStorage.getItem("access_token");
+      if (token) {
+        window.location.replace("dashboard.html");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Environment and secrets
+.env
+*.env.local
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Database
+*.db
+*.sqlite3
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Model cache (optional – large)
+.cache/
+transformers_cache/
+
+# Logs
+*.log
+node_modules/
+**/.env
+playwright-report/
+test-results/

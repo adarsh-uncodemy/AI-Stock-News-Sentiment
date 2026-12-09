@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Market News Sentiment</title>
+  <meta name="description" content="Analyze the tone of financial news headlines. Sentiment labels are language classifications, not investment advice." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <div>
+          <h1 class="brand-title">Market News Sentiment</h1>
+          <p class="brand-sub">Tone analysis for financial headlines</p>
+        </div>
+      </div>
+      <div class="header-status" id="status-bar">
+        <span class="status-pill" id="demo-pill" hidden>Demo mode</span>
+        <span class="status-text" id="user-label">—</span>
+        <span class="status-text" id="last-updated">—</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-logout">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-panel card" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="sr-only">Search and filters</h2>
+      <form id="search-form" class="search-form" novalidate>
+        <div class="field">
+          <label for="ticker-input">Ticker or company</label>
+          <input type="text" id="ticker-input" name="ticker" placeholder="e.g. AAPL" maxlength="16" autocomplete="off" required />
+        </div>
+        <div class="field">
+          <label for="from-date">From</label>
+          <input type="date" id="from-date" name="from_date" />
+        </div>
+        <div class="field">
+          <label for="to-date">To</label>
+          <input type="date" id="to-date" name="to_date" />
+        </div>
+        <div class="field">
+          <label for="sentiment-filter">Sentiment</label>
+          <select id="sentiment-filter" name="sentiment">
+            <option value="">All</option>
+            <option value="positive">Positive</option>
+            <option value="neutral">Neutral</option>
+            <option value="negative">Negative</option>
+          </select>
+        </div>
+        <div class="field actions">
+          <button type="submit" class="btn btn-primary" id="btn-search">Search</button>
+          <button type="button" class="btn btn-secondary" id="btn-fetch">Fetch latest</button>
+          <button type="button" class="btn btn-secondary" id="btn-export" title="Export CSV">Export CSV</button>
+        </div>
+      </form>
+      <p class="hint">Use <strong>Fetch latest</strong> to pull sample (or live) news for the ticker, then filter the results.</p>
+    </section>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <section class="summary-grid" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="sr-only">Sentiment summary</h2>
+      <article class="kpi-card kpi-total">
+        <span class="kpi-label">Articles analyzed</span>
+        <span class="kpi-value" id="kpi-total">0</span>
+      </article>
+      <article class="kpi-card kpi-positive">
+        <span class="kpi-label">Positive</span>
+        <span class="kpi-value" id="kpi-positive">0</span>
+        <span class="kpi-pct" id="kpi-positive-pct">0%</span>
+      </article>
+      <article class="kpi-card kpi-neutral">
+        <span class="kpi-label">Neutral</span>
+        <span class="kpi-value" id="kpi-neutral">0</span>
+        <span class="kpi-pct" id="kpi-neutral-pct">0%</span>
+      </article>
+      <article class="kpi-card kpi-negative">
+        <span class="kpi-label">Negative</span>
+        <span class="kpi-value" id="kpi-negative">0</span>
+        <span class="kpi-pct" id="kpi-negative-pct">0%</span>
+      </article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="card chart-card">
+        <h3>Sentiment distribution</h3>
+        <div class="chart-wrap">
+          <canvas id="distribution-chart" aria-label="Donut chart of sentiment distribution"></canvas>
+        </div>
+        <p class="chart-empty" id="dist-empty" hidden>No data for the current filters.</p>
+      </article>
+      <article class="card chart-card">
+        <h3>Sentiment over time</h3>
+        <div class="chart-wrap">
+          <canvas id="trend-chart" aria-label="Line chart of sentiment over time"></canvas>
+        </div>
+        <p class="chart-empty" id="trend-empty" hidden>No dated articles in the current range.</p>
+      </article>
+    </section>
+
+    <section class="news-section card" aria-labelledby="news-heading">
+      <div class="section-header">
+        <h2 id="news-heading">Headlines</h2>
+        <span class="count-badge" id="news-count">0</span>
+      </div>
+      <div id="news-loading" class="news-loading" hidden>Loading articles…</div>
+      <div id="news-empty" class="news-empty" hidden>No articles match the current filters. Try fetching news for a ticker.</div>
+      <div id="news-list" class="news-list" role="list"></div>
+    </section>
+
+    <aside class="disclaimer card">
+      <strong>Not investment advice.</strong>
+      Sentiment labels classify the emotional or opinion tone of text. They do not forecast prices,
+      recommend trades, or assess the truth or importance of a story. Always open the original article.
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>Model: <span id="footer-model">—</span></span>
+      <span>Mode: <span id="footer-mode">—</span></span>
+      <span>Educational use only</span>
+    </div>
+  </footer>
+</body>
+</html>

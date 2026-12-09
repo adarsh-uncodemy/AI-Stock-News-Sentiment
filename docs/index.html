@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation – AI Stock Market News Sentiment Analyzer</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --accent: #0ea5e9;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --sidebar-w: 260px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: #fff;
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+    aside.sidebar {
+      width: var(--sidebar-w);
+      background: var(--navy);
+      color: #e2e8f0;
+      padding: 1.5rem 1rem;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+    aside.sidebar h1 {
+      font-size: 1rem;
+      margin: 0 0 1.25rem;
+      color: #fff;
+      line-height: 1.3;
+    }
+    aside.sidebar nav a {
+      display: block;
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+    aside.sidebar nav a:hover { background: #1e293b; color: #fff; }
+    main.content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 2rem 2.5rem 4rem;
+      max-width: 900px;
+    }
+    h2 { margin-top: 2.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.4rem; }
+    h3 { margin-top: 1.5rem; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      position: relative;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem; right: 0.5rem;
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th { background: var(--surface); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .diagram {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    .diagram svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .diagram figcaption {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+    .chip {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin: 0.15rem;
+    }
+    .warning {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 800px) {
+      aside.sidebar { display: none; }
+      main.content { margin-left: 0; padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>AI Stock Market News Sentiment Analyzer</h1>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#workflow">Data flow</a>
+      <a href="#database">Database / ER</a>
+      <a href="#api">API reference</a>
+      <a href="#frontend">Frontend</a>
+      <a href="#setup">Setup &amp; commands</a>
+      <a href="#model">Model &amp; responsibility</a>
+      <a href="#testing">Testing</a>
+      <a href="#checklist">Verification checklist</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>
+        This project fetches financial news, runs a finance-domain sentiment model,
+        stores results, and presents an interactive dashboard. It is designed as a
+        learning / portfolio application that is fully runnable in <strong>demo mode</strong>
+        without any paid API key.
+      </p>
+      <div>
+        <span class="chip">FastAPI</span>
+        <span class="chip">SQLAlchemy</span>
+        <span class="chip">SQLite / PostgreSQL</span>
+        <span class="chip">Vanilla JS</span>
+        <span class="chip">Chart.js</span>
+        <span class="chip">Hugging Face FinBERT</span>
+      </div>
+      <div class="warning">
+        <strong>Not investment advice.</strong> Sentiment labels classify language tone only.
+        They do not predict prices, recommend trades, or assert the truth of a headline.
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>System architecture</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" aria-label="Architecture diagram">
+          <rect x="20" y="90" width="140" height="70" rx="10" fill="#0ea5e9" stroke="#0284c7"/>
+          <text x="90" y="122" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Browser UI</text>
+          <text x="90" y="142" text-anchor="middle" fill="#e0f2fe" font-size="11">HTML · CSS · JS</text>
+
+          <line x1="160" y1="125" x2="210" y2="125" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="210" y="90" width="160" height="70" rx="10" fill="#0f172a" stroke="#334155"/>
+          <text x="290" y="122" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Backend API</text>
+          <text x="290" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Python · FastAPI</text>
+
+          <line x1="370" y1="125" x2="420" y2="125" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="420" y="40" width="180" height="60" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+          <text x="510" y="68" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">Data layer</text>
+          <text x="510" y="86" text-anchor="middle" fill="#64748b" font-size="11">SQLite / PostgreSQL</text>
+
+          <line x1="290" y1="160" x2="290" y2="195" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="210" y="195" width="160" height="60" rx="10" fill="#7c3aed" stroke="#5b21b6"/>
+          <text x="290" y="222" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Sentiment service</text>
+          <text x="290" y="240" text-anchor="middle" fill="#e9d5ff" font-size="11">Transformers / FinBERT</text>
+
+          <line x1="290" y1="90" x2="290" y2="55" stroke="#64748b" stroke-width="2"/>
+          <line x1="290" y1="55" x2="420" y2="55" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <text x="320" y="270" text-anchor="middle" fill="#64748b" font-size="11">External news provider → ingestion (backend only; keys never leave the server)</text>
+
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path points="0 0, 6 3, 0 6" fill="#64748b"/>
+            </marker>
+          </defs>
+        </svg>
+        <figcaption>Figure 1 – High-level architecture. API keys stay on the server.</figcaption>
+      </figure>
+    </section>
+
+    <section id="workflow">
+      <h2>End-to-end data flow</h2>
+      <ol>
+        <li><strong>Input</strong> – User enters ticker, optional date range and filters.</li>
+        <li><strong>Ingestion</strong> – Provider adapter (demo or NewsAPI) returns article metadata + text.</li>
+        <li><strong>Validation &amp; cleaning</strong> – Normalize fields, reject malformed records, light text cleaning.</li>
+        <li><strong>Deduplication</strong> – Canonical URL + content hash prevent duplicate rows.</li>
+        <li><strong>Analysis</strong> – Bounded text is sent to the configured model; labels mapped to positive / neutral / negative.</li>
+        <li><strong>Persistence</strong> – Article + model name, scores and timestamp stored.</li>
+        <li><strong>Presentation</strong> – Aggregates returned for KPI cards, charts and the headline list.</li>
+      </ol>
+    </section>
+
+    <section id="database">
+      <h2>Database design</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg" aria-label="ER diagram">
+          <rect x="20" y="70" width="130" height="80" rx="8" fill="#fef3c7" stroke="#d97706"/>
+          <text x="85" y="95" text-anchor="middle" font-size="12" font-weight="700">SOURCE</text>
+          <text x="85" y="115" text-anchor="middle" font-size="10">id · name · domain</text>
+          <text x="85" y="132" text-anchor="middle" font-size="10">provider_key</text>
+
+          <rect x="210" y="50" width="150" height="110" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+          <text x="285" y="75" text-anchor="middle" font-size="12" font-weight="700">ARTICLE</text>
+          <text x="285" y="95" text-anchor="middle" font-size="10">id · title · url · source_id</text>
+          <text x="285" y="112" text-anchor="middle" font-size="10">published_at · ticker</text>
+          <text x="285" y="129" text-anchor="middle" font-size="10">content_hash · text</text>
+
+          <rect x="420" y="70" width="120" height="90" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="480" y="95" text-anchor="middle" font-size="12" font-weight="700">SENTIMENT</text>
+          <text x="480" y="115" text-anchor="middle" font-size="10">id · article_id</text>
+          <text x="480" y="132" text-anchor="middle" font-size="10">label · scores</text>
+          <text x="480" y="149" text-anchor="middle" font-size="10">model · analyzed_at</text>
+
+          <line x1="150" y1="110" x2="210" y2="110" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <line x1="360" y1="110" x2="420" y2="110" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+          <text x="180" y="100" font-size="9" fill="#64748b">1:N</text>
+          <text x="385" y="100" font-size="9" fill="#64748b">1:N</text>
+
+          <defs>
+            <marker id="arr2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
+            </marker>
+          </defs>
+        </svg>
+        <figcaption>Figure 2 – Entity-relationship diagram (simplified). Optional USER / SEARCHES tables omitted for v1.</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th>Entity</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>sources</td><td>Catalog of news providers / feeds</td></tr>
+          <tr><td>articles</td><td>One row per unique article (URL unique)</td></tr>
+          <tr><td>sentiment_results</td><td>Model output + version for traceability</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <h2>API reference</h2>
+      <table>
+        <thead>
+          <tr><th>Method + route</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GET /health</code></td><td>Service health, demo flag, model name</td></tr>
+          <tr><td><code>GET /api/news</code></td><td>List/filter articles (ticker, dates, sentiment, page)</td></tr>
+          <tr><td><code>POST /api/news/fetch</code></td><td>Fetch + analyze news for a ticker</td></tr>
+          <tr><td><code>POST /api/sentiment/analyze</code></td><td>Analyze free text or an existing article</td></tr>
+          <tr><td><code>GET /api/dashboard/summary</code></td><td>Counts, percentages, trend series</td></tr>
+          <tr><td><code>GET /api/articles/{id}</code></td><td>Single article + latest sentiment</td></tr>
+          <tr><td><code>GET /api/sources</code></td><td>Configured sources</td></tr>
+          <tr><td><code>GET /api/export.csv</code></td><td>CSV export of filtered results</td></tr>
+        </tbody>
+      </table>
+      <p>Interactive OpenAPI docs are available at <code>/docs</code> when the backend is running.</p>
+    </section>
+
+    <section id="frontend">
+      <h2>Frontend</h2>
+      <p>
+        Single-page dashboard built with semantic HTML, responsive CSS and vanilla JavaScript.
+        Chart.js renders the distribution donut and the stacked trend chart.
+        All article text is inserted with <code>textContent</code> (no raw HTML injection).
+      </p>
+      <ul>
+        <li>Search panel – ticker, date range, sentiment filter</li>
+        <li>KPI cards – total, positive, neutral, negative (live counts &amp; %)</li>
+        <li>Charts – distribution + sentiment-over-time</li>
+        <li>Headline list – title, source, time, ticker, sentiment badge, score detail, original link</li>
+        <li>States – loading, empty, error banner, demo-mode pill</li>
+        <li>Persistent disclaimer – not investment advice</li>
+      </ul>
+    </section>
+
+    <section id="setup">
+      <h2>Setup &amp; commands</h2>
+      <h3>Backend (macOS / Linux)</h3>
+      <pre><button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.innerText.replace('Copy','').trim())">Copy</button>cd ai-stock-news-sentiment
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+cp backend/.env.example backend/.env
+cd backend
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000</pre>
+
+      <h3>Backend (Windows PowerShell)</h3>
+      <pre><button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.innerText.replace('Copy','').trim())">Copy</button>cd ai-stock-news-sentiment
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
+Copy-Item backend\.env.example backend\.env
+cd backend
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000</pre>
+
+      <h3>Frontend</h3>
+      <pre><button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.innerText.replace('Copy','').trim())">Copy</button>cd frontend
+python -m http.server 5500
+# open http://127.0.0.1:5500</pre>
+
+      <h3>Tests</h3>
+      <pre>cd backend
+pytest -q</pre>
+    </section>
+
+    <section id="model">
+      <h2>Model &amp; AI responsibility</h2>
+      <p>
+        Default model: <strong>ProsusAI/finbert</strong>
+        (<a href="https://huggingface.co/ProsusAI/finbert" target="_blank" rel="noopener">model card</a>).
+        It is a BERT model fine-tuned on financial phrase data. The identifier is configurable via <code>MODEL_NAME</code>.
+      </p>
+      <ul>
+        <li>Labels measure <em>language tone</em>, not factual correctness or market impact.</li>
+        <li>Scores are model softmax values; they are not calibrated probabilities unless you evaluate calibration yourself.</li>
+        <li>Sarcasm, negation, multi-entity headlines and ticker ambiguity remain hard cases.</li>
+        <li>Never present a composite “market mood” as a validated trading signal.</li>
+        <li>Demo mode ships synthetic articles so the full UI works without credentials or model download.</li>
+      </ul>
+    </section>
+
+    <section id="testing">
+      <h2>Testing plan</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>What is covered</th></tr></thead>
+        <tbody>
+          <tr><td>Unit</td><td>Text cleaning, URL canonicalization, content hash, label mapping</td></tr>
+          <tr><td>API</td><td>Health, empty list, dashboard summary, (with mocked DB)</td></tr>
+          <tr><td>Manual E2E</td><td>Start backend → open frontend → fetch AAPL → cards &amp; charts update → open source link</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="checklist">
+      <h2>Verification checklist (mapped to the project brief)</h2>
+      <table>
+        <thead><tr><th>Requirement</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Runnable backend (FastAPI + /health + /docs)</td><td>Delivered</td></tr>
+          <tr><td>Runnable frontend over HTTP calling backend</td><td>Delivered</td></tr>
+          <tr><td>Demo mode without external credentials</td><td>Delivered (DemoProvider)</td></tr>
+          <tr><td>Configurable real provider adapter</td><td>Delivered (NewsAPIProvider)</td></tr>
+          <tr><td>Finance-domain sentiment model (documented)</td><td>ProsusAI/finbert, configurable</td></tr>
+          <tr><td>SQLite + clear PostgreSQL path</td><td>Delivered</td></tr>
+          <tr><td>Charts + filters reflecting live data</td><td>Delivered</td></tr>
+          <tr><td>Architecture, flow, ER diagrams</td><td>Delivered (SVG in this page)</td></tr>
+          <tr><td>Full source code (no pseudocode)</td><td>Delivered under backend/ &amp; frontend/</td></tr>
+          <tr><td>Windows + macOS/Linux commands</td><td>Delivered in README + this page</td></tr>
+          <tr><td>No hard-coded secrets; CORS + safe rendering</td><td>Delivered</td></tr>
+          <tr><td>Automated tests + manual E2E steps</td><td>Delivered</td></tr>
+          <tr><td>Clear limitations / no financial advice</td><td>Delivered in UI + docs</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer style="margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.85rem;color:var(--muted);">
+      AI Stock Market News Sentiment Analyzer · Documentation · For education and portfolio use
+    </footer>
+  </main>
+</body>
+</html>

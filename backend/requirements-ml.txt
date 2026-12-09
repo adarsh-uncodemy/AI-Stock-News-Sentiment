@@ -1,0 +1,5 @@
+# OPTIONAL: real FinBERT model (large download, ~2 GB with torch).
+# Without these the app automatically uses the built-in lexicon scorer.
+#   pip install -r requirements-ml.txt
+transformers>=4.46
+torch>=2.5
